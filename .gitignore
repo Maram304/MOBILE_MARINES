@@ -1,0 +1,18 @@
+# .NET / Visual Studio
+bin/
+obj/
+.vs/
+*.user
+*.suo
+
+# Node / Expo
+node_modules/
+.expo/
+dist/
+web-build/
+
+# Secrets (ne jamais pousser)
+appsettings.Development.json
+.env
+google-services.json
+*firebase-adminsdk*.json
