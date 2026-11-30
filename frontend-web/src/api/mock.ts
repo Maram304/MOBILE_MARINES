@@ -10,7 +10,7 @@
 // Comptes de démo : un email qui commence par "admin" => rôle Admin,
 // sinon rôle User. N'importe quel mot de passe d'au moins 4 caractères.
 // =============================================================================
-import type { Alert, Location, LocationInput, LoginResponse, Period, ReadingStats, SensorReading } from './types';
+import type { Alert, CreateUserRequest, Location, LocationInput, LoginResponse, Period, ReadingStats, Role, SensorReading, UserAccount } from './types';
 
 /** Simule la latence réseau pour voir les états "chargement" de l'interface. */
 const delay = (ms = 400) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -199,4 +199,42 @@ export async function mockMarkAlertAsRead(id: number): Promise<void> {
   const alert = ALERTS.find((a) => a.id === id);
   if (!alert) throw new Error('Alerte introuvable');
   alert.isRead = true;
+}
+
+// --- Utilisateurs (page Admin) -------------------------------------------------
+
+const USERS: UserAccount[] = [
+  { id: 'a1f0c2d4-0001', email: 'admin@demo.tn', role: 'Admin' },
+  { id: 'b2e1d3c5-0002', email: 'user@demo.tn', role: 'User' },
+  { id: 'c3d2e4b6-0003', email: 'maram@enetcom.tn', role: 'Admin' },
+  { id: 'd4c3f5a7-0004', email: 'technicien.sfax@demo.tn', role: 'User' },
+];
+
+export async function mockGetUsers(): Promise<UserAccount[]> {
+  await delay(300);
+  return USERS.map((u) => ({ ...u }));
+}
+
+export async function mockCreateUser(req: CreateUserRequest): Promise<UserAccount> {
+  await delay();
+  // Identity refuse deux comptes avec le même email : on simule l'erreur 400.
+  if (USERS.some((u) => u.email.toLowerCase() === req.email.toLowerCase())) {
+    throw new Error('Un compte existe déjà avec cet email.');
+  }
+  const created: UserAccount = { id: crypto.randomUUID(), email: req.email, role: req.role };
+  USERS.push(created);
+  return { ...created };
+}
+
+export async function mockChangeUserRole(id: string, role: Role): Promise<void> {
+  await delay(250);
+  const user = USERS.find((u) => u.id === id);
+  if (!user) throw new Error('Utilisateur introuvable');
+  user.role = role;
+}
+
+export async function mockDeleteUser(id: string): Promise<void> {
+  await delay();
+  const index = USERS.findIndex((u) => u.id === id);
+  if (index !== -1) USERS.splice(index, 1);
 }

@@ -5,10 +5,9 @@
 //   /dashboard   -> protégée (User ou Admin), affichée dans le Layout
 //   /sites       -> CRUD des sites et seuils (User ou Admin)
 //   /alertes     -> historique des alertes + « Marquer lu » (User ou Admin)
+//   /utilisateurs-> gestion des comptes (Admin SEULEMENT)
 //   /            -> redirige vers /dashboard
 //   toute autre  -> redirige vers /dashboard
-//
-// La prochaine page (utilisateurs, Admin) s'ajoutera ici.
 // =============================================================================
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 
@@ -19,6 +18,7 @@ import DashboardPage from './pages/DashboardPage';
 import AlertsPage from './pages/AlertsPage';
 import LocationsPage from './pages/LocationsPage';
 import LoginPage from './pages/LoginPage';
+import UsersPage from './pages/UsersPage';
 
 export default function App() {
   return (
@@ -34,6 +34,12 @@ export default function App() {
               <Route path="/dashboard" element={<DashboardPage />} />
               <Route path="/sites" element={<LocationsPage />} />
               <Route path="/alertes" element={<AlertsPage />} />
+
+              {/* Garde supplémentaire, réservée au rôle Admin :
+                  un User qui tape /utilisateurs est renvoyé vers /dashboard */}
+              <Route element={<ProtectedRoute roles={['Admin']} />}>
+                <Route path="/utilisateurs" element={<UsersPage />} />
+              </Route>
             </Route>
           </Route>
 

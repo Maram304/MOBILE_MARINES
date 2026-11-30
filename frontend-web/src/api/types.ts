@@ -83,3 +83,17 @@ export interface Alert {
   createdAt: string;
   isRead: boolean;
 }
+
+/** Un compte utilisateur (entité User, qui hérite d'IdentityUser). */
+export interface UserAccount {
+  id: string; // les clés d'IdentityUser sont des chaînes (GUID)
+  email: string;
+  role: Role;
+}
+
+/** Corps envoyé à POST /api/users (création d'un compte par l'Admin). */
+export interface CreateUserRequest {
+  email: string;
+  password: string;
+  role: Role;
+}

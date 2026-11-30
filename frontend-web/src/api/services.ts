@@ -16,10 +16,25 @@
 //   GET  /api/readings/stats?locationId=1&period=24h -> ReadingStats  (cartes KPI)
 //   GET  /api/alerts?unreadOnly=true&locationId=1 -> Alert[]  (bandeau + historique)
 //   PUT  /api/alerts/{id}/read                    -> 204 No Content (marquer lu)
+//   GET  /api/users                 [Admin]       -> UserAccount[]
+//   POST /api/users                 [Admin]       -> UserAccount créé (201)
+//   PUT  /api/users/{id}/role { role } [Admin]    -> 204 No Content
+//   DELETE /api/users/{id}          [Admin]       -> 204 No Content
 // =============================================================================
 import { api, USE_MOCK } from './client';
 import * as mock from './mock';
-import type { Alert, Location, LocationInput, LoginResponse, Period, ReadingStats, SensorReading } from './types';
+import type {
+  Alert,
+  CreateUserRequest,
+  Location,
+  LocationInput,
+  LoginResponse,
+  Period,
+  ReadingStats,
+  Role,
+  SensorReading,
+  UserAccount,
+} from './types';
 
 export const authService = {
   /** Envoie email + mot de passe, reçoit le JWT et le rôle. */
@@ -95,6 +110,38 @@ export const alertService = {
   async markAsRead(id: number): Promise<void> {
     if (USE_MOCK) return mock.mockMarkAlertAsRead(id);
     await api.put(`/alerts/${id}/read`);
+  },
+};
+
+/**
+ * Gestion des comptes : routes protégées côté API par [Authorize(Roles = "Admin")].
+ * Un User qui appellerait ces routes recevrait 403 Forbidden.
+ */
+export const userService = {
+  /** Liste de tous les comptes. */
+  async getAll(): Promise<UserAccount[]> {
+    if (USE_MOCK) return mock.mockGetUsers();
+    const { data } = await api.get<UserAccount[]>('/users');
+    return data;
+  },
+
+  /** Crée un compte (l'API utilise UserManager.CreateAsync + AddToRoleAsync). */
+  async create(req: CreateUserRequest): Promise<UserAccount> {
+    if (USE_MOCK) return mock.mockCreateUser(req);
+    const { data } = await api.post<UserAccount>('/users', req);
+    return data;
+  },
+
+  /** Change le rôle d'un compte (Admin <-> User). */
+  async changeRole(id: string, role: Role): Promise<void> {
+    if (USE_MOCK) return mock.mockChangeUserRole(id, role);
+    await api.put(`/users/${id}/role`, { role });
+  },
+
+  /** Supprime un compte. */
+  async remove(id: string): Promise<void> {
+    if (USE_MOCK) return mock.mockDeleteUser(id);
+    await api.delete(`/users/${id}`);
   },
 };
 

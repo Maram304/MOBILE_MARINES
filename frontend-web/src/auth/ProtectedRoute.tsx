@@ -11,7 +11,7 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 
 import type { Role } from '../api/types';
-import { useAuth } from './AuthContext';
+import { useAuth } from './useAuth';
 
 interface Props {
   /** Rôles autorisés. Si absent : tout utilisateur connecté est accepté. */

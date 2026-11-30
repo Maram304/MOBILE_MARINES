@@ -2,16 +2,16 @@
 // Layout.tsx — Squelette commun des pages connectées : barre latérale avec le
 // menu + en-tête avec l'utilisateur, puis la page courante (<Outlet />).
 // Le lien "Alertes" affiche un badge avec le nombre d'alertes non lues.
-// La page Utilisateurs (Admin) sera ajoutée au menu dans sa propre branche.
+// Le lien "Utilisateurs" n'apparaît que pour le rôle Admin.
 // =============================================================================
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 
 import { ALERTS_CHANGED_EVENT, alertService } from '../api/services';
-import { useAuth } from '../auth/AuthContext';
+import { useAuth } from '../auth/useAuth';
 
 export default function Layout() {
-  const { user, logout } = useAuth();
+  const { user, isAdmin, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [unreadCount, setUnreadCount] = useState(0);
@@ -52,7 +52,9 @@ export default function Layout() {
               <span className="nav-badge" aria-label={`${unreadCount} non lues`}>{unreadCount}</span>
             )}
           </NavLink>
-          {/* Prochaine branche : (Admin) Utilisateurs */}
+          {/* Menu masqué si User : le lien n'est rendu que pour un Admin.
+              (La route est aussi protégée, et l'API refuse avec 403.) */}
+          {isAdmin && <NavLink to="/utilisateurs">Utilisateurs</NavLink>}
         </nav>
       </aside>
 

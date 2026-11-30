@@ -37,6 +37,7 @@ Pour utiliser le vrai backend ASP.NET Core : `VITE_USE_MOCK=false` et
 | 2 | Dashboard périodique (`/dashboard`) | User / Admin | Filtres site + période (24h/7j/30j), cartes KPI temp./humidité moy/min/max, courbes temporelles avec seuils, bandeau des alertes récentes |
 | 3 | Sites & seuils (`/sites`) | User / Admin | Tableau (nom, GPS lat/lon, rayon, seuils actifs), recherche, modale Ajout/Édition validée (GPS + limites temp. & humidité), suppression avec confirmation |
 | 4 | Historique des alertes (`/alertes`) | User / Admin | Tableau (site, métrique, valeur mesurée vs seuil + écart, date, statut), filtres site / non lues, « Marquer lu » et « Tout marquer lu », pagination ; badge du nombre d'alertes non lues dans le menu |
+| 5 | Gestion des utilisateurs (`/utilisateurs`) | **Admin seul** | Lien masqué pour un User + route protégée ; liste des comptes, création (modale avec règles de mot de passe Identity), changement de rôle Admin/User, suppression ; l'Admin connecté ne peut ni se supprimer ni changer son propre rôle |
 
 ## Structure
 
@@ -48,19 +49,22 @@ src/
 │   ├── services.ts     # Une fonction par appel d'API (les pages n'appellent que ça)
 │   └── mock.ts         # Fausse API pour développer sans backend
 ├── auth/
-│   ├── AuthContext.tsx # Session globale (JWT, rôle), login(), logout(), useAuth()
+│   ├── AuthContext.tsx # <AuthProvider> : session globale (JWT, rôle), login(), logout()
+│   ├── useAuth.ts      # Le Context + le hook useAuth() utilisé par les pages
 │   └── ProtectedRoute.tsx # Garde de route : non connecté → /login, mauvais rôle → /dashboard
 ├── components/
 │   ├── Layout.tsx      # Menu latéral + barre du haut (email, rôle, déconnexion)
 │   ├── KpiCard.tsx     # Carte moyenne / min / max
 │   ├── ReadingsChart.tsx # Courbe Recharts + lignes de seuil
 │   ├── AlertsBanner.tsx  # Bandeau des alertes non lues
-│   └── LocationFormModal.tsx # Modale Ajout / Édition d'un site (avec validation)
+│   ├── LocationFormModal.tsx # Modale Ajout / Édition d'un site (avec validation)
+│   └── CreateUserModal.tsx   # Modale de création d'un compte (Admin)
 ├── pages/
 │   ├── LoginPage.tsx
 │   ├── DashboardPage.tsx
 │   ├── LocationsPage.tsx
-│   └── AlertsPage.tsx
+│   ├── AlertsPage.tsx
+│   └── UsersPage.tsx
 ├── App.tsx             # Routes
 ├── main.tsx            # Point d'entrée
 └── index.css           # Styles (thème clair/sombre automatique)
@@ -79,6 +83,10 @@ src/
 | GET | `/api/readings/stats?locationId=1&period=24h` | `{ locationId, period, count, temperature: {avg,min,max}, humidity: {avg,min,max} }` |
 | GET | `/api/alerts?unreadOnly=true&locationId=1` (paramètres optionnels) | `Alert[]` triées de la plus récente à la plus ancienne, avec `locationName` |
 | PUT | `/api/alerts/{id}/read` | 204 No Content (passe `IsRead` à `true`) |
+| GET | `/api/users` **[Admin]** | `{ id, email, role }[]` |
+| POST | `/api/users` **[Admin]** `{ email, password, role }` | `{ id, email, role }` créé (201) ; 400 avec les erreurs Identity si refus |
+| PUT | `/api/users/{id}/role` **[Admin]** `{ role }` | 204 No Content |
+| DELETE | `/api/users/{id}` **[Admin]** | 204 No Content |
 
 `period` vaut `24h`, `7d` ou `30d`. Toutes les routes sauf `/auth/login` attendent
 l'en-tête `Authorization: Bearer <JWT>` (ajouté automatiquement par `client.ts`).

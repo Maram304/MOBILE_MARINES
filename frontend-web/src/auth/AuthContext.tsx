@@ -6,32 +6,16 @@
 // passer de parent en enfant. Ici on partage : l'utilisateur connecté (email +
 // rôle), son JWT, et les fonctions login() / logout().
 //
+// Le contexte et le hook useAuth() sont dans useAuth.ts (voir l'explication là-bas).
+//
 // La session est aussi sauvegardée dans le localStorage pour rester connecté
 // après un rafraîchissement de la page (F5).
 // =============================================================================
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useMemo, useState, type ReactNode } from 'react';
 
 import { SESSION_KEY } from '../api/client';
 import { authService } from '../api/services';
-import type { Role } from '../api/types';
-
-/** Ce qu'on garde en mémoire pour l'utilisateur connecté. */
-interface Session {
-  token: string;
-  role: Role;
-  email: string;
-}
-
-/** Ce que le contexte expose aux composants via useAuth(). */
-interface AuthContextValue {
-  user: Session | null;
-  isAuthenticated: boolean;
-  isAdmin: boolean;
-  login: (email: string, password: string) => Promise<void>;
-  logout: () => void;
-}
-
-const AuthContext = createContext<AuthContextValue | null>(null);
+import { AuthContext, type AuthContextValue, type Session } from './useAuth';
 
 /**
  * Lit la date d'expiration ("exp", en secondes) dans le payload du JWT.
@@ -86,14 +70,4 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
-}
-
-/** Hook à utiliser dans les composants : const { user, logout } = useAuth(); */
-// (Un fichier qui exporte un composant ET un hook déclenche un avertissement
-// du "Fast Refresh" de Vite ; c'est sans conséquence ici.)
-// eslint-disable-next-line react/only-export-components
-export function useAuth(): AuthContextValue {
-  const ctx = useContext(AuthContext);
-  if (!ctx) throw new Error('useAuth doit être utilisé à l’intérieur de <AuthProvider>');
-  return ctx;
 }
