@@ -142,14 +142,61 @@ export async function mockGetStats(locationId: number, period: Period): Promise<
   };
 }
 
-export async function mockGetRecentAlerts(locationId?: number): Promise<Alert[]> {
+// --- Alertes -----------------------------------------------------------------
+// Liste gardée en mémoire pour que "Marquer lu" persiste pendant la session
+// (et que le bandeau du dashboard et le badge du menu se mettent à jour).
+
+const H = 3_600_000; // une heure en millisecondes
+const now0 = Date.now();
+/** Raccourci pour créer une alerte de démo "il y a hoursAgo heures". */
+const mk = (id: number, locationId: number, metric: 'Temp' | 'Hum', value: number, threshold: number, hoursAgo: number, isRead: boolean): Alert => ({
+  id,
+  locationId,
+  locationName: LOCATIONS.find((l) => l.id === locationId)?.name,
+  sensorReadingId: 1000 + id,
+  metric,
+  value,
+  threshold,
+  createdAt: new Date(now0 - hoursAgo * H).toISOString(),
+  isRead,
+});
+
+const ALERTS: Alert[] = [
+  mk(1, 1, 'Temp', 11.4, 8, 0.4, false),
+  mk(2, 2, 'Temp', 29.1, 27, 3, false),
+  mk(3, 3, 'Hum', 51.2, 55, 9, false),
+  mk(4, 1, 'Hum', 74.8, 70, 30, true),
+  mk(5, 3, 'Temp', 34.6, 32, 46, true),
+  mk(6, 2, 'Hum', 63.5, 60, 52, false),
+  mk(7, 1, 'Temp', 1.2, 2, 75, true),
+  mk(8, 3, 'Temp', 13.8, 15, 98, true),
+  mk(9, 2, 'Temp', 28.4, 27, 120, true),
+  mk(10, 1, 'Temp', 9.7, 8, 150, true),
+  mk(11, 3, 'Hum', 88.9, 85, 200, true),
+  mk(12, 2, 'Hum', 27.1, 30, 260, true),
+];
+
+/** Toutes les alertes (récentes d'abord), filtrables par site et "non lues". */
+export async function mockGetAlerts(filters: { locationId?: number; unreadOnly?: boolean } = {}): Promise<Alert[]> {
   await delay(300);
-  const now = Date.now();
-  const all: Alert[] = [
-    { id: 1, locationId: 1, locationName: 'Entrepôt Sfax', sensorReadingId: 1, metric: 'Temp', value: 11.4, threshold: 8, createdAt: new Date(now - 25 * 60_000).toISOString(), isRead: false },
-    { id: 2, locationId: 2, locationName: 'Salle serveurs ENET\'Com', sensorReadingId: 2, metric: 'Temp', value: 29.1, threshold: 27, createdAt: new Date(now - 3 * 3_600_000).toISOString(), isRead: false },
-    { id: 3, locationId: 3, locationName: 'Serre Agricole Thyna', sensorReadingId: 3, metric: 'Hum', value: 51.2, threshold: 55, createdAt: new Date(now - 9 * 3_600_000).toISOString(), isRead: false },
-    { id: 4, locationId: 1, locationName: 'Entrepôt Sfax', sensorReadingId: 4, metric: 'Hum', value: 74.8, threshold: 70, createdAt: new Date(now - 30 * 3_600_000).toISOString(), isRead: true },
-  ];
-  return all.filter((a) => !a.isRead && (locationId === undefined || a.locationId === locationId));
+  return ALERTS.filter(
+    (a) =>
+      (filters.locationId === undefined || a.locationId === filters.locationId) &&
+      (!filters.unreadOnly || !a.isRead),
+  )
+    .map((a) => ({ ...a })) // copies : on ne donne pas accès direct au "stockage"
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+/** Alertes non lues (bandeau du dashboard). */
+export async function mockGetRecentAlerts(locationId?: number): Promise<Alert[]> {
+  return mockGetAlerts({ locationId, unreadOnly: true });
+}
+
+/** Passe une alerte à IsRead = true (équivalent de PUT /api/alerts/{id}/read). */
+export async function mockMarkAlertAsRead(id: number): Promise<void> {
+  await delay(200);
+  const alert = ALERTS.find((a) => a.id === id);
+  if (!alert) throw new Error('Alerte introuvable');
+  alert.isRead = true;
 }

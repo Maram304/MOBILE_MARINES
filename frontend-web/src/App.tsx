@@ -4,10 +4,11 @@
 //   /login       -> page publique de connexion
 //   /dashboard   -> protégée (User ou Admin), affichée dans le Layout
 //   /sites       -> CRUD des sites et seuils (User ou Admin)
+//   /alertes     -> historique des alertes + « Marquer lu » (User ou Admin)
 //   /            -> redirige vers /dashboard
 //   toute autre  -> redirige vers /dashboard
 //
-// Les prochaines pages (sites, alertes, utilisateurs) s'ajouteront ici.
+// La prochaine page (utilisateurs, Admin) s'ajoutera ici.
 // =============================================================================
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 
@@ -15,6 +16,7 @@ import { AuthProvider } from './auth/AuthContext';
 import ProtectedRoute from './auth/ProtectedRoute';
 import Layout from './components/Layout';
 import DashboardPage from './pages/DashboardPage';
+import AlertsPage from './pages/AlertsPage';
 import LocationsPage from './pages/LocationsPage';
 import LoginPage from './pages/LoginPage';
 
@@ -31,6 +33,7 @@ export default function App() {
             <Route element={<Layout />}>
               <Route path="/dashboard" element={<DashboardPage />} />
               <Route path="/sites" element={<LocationsPage />} />
+              <Route path="/alertes" element={<AlertsPage />} />
             </Route>
           </Route>
 

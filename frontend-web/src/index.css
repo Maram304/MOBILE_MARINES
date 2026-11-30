@@ -218,3 +218,20 @@ legend { font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-s
   position: fixed; bottom: 20px; right: 20px; z-index: 60; background: var(--text); color: var(--surface);
   padding: 10px 16px; border-radius: 8px; font-size: .9rem; box-shadow: 0 8px 20px rgb(0 0 0 / .2);
 }
+
+/* ===========================================================================
+   Page Historique des alertes
+   =========================================================================== */
+.table tr.unread td { background: color-mix(in srgb, var(--danger) 6%, transparent); }
+.table tr.unread td:first-child { box-shadow: inset 3px 0 0 var(--danger); }
+.status { font-size: .8rem; font-weight: 600; white-space: nowrap; }
+.status.unread { color: var(--danger); }
+.status.read { color: var(--muted); }
+.pagination { display: flex; justify-content: center; align-items: center; gap: 16px; }
+
+/* Badge du nombre d'alertes non lues dans le menu */
+.sidebar nav a { display: flex; align-items: center; justify-content: space-between; }
+.nav-badge {
+  background: var(--danger); color: #fff; font-size: .72rem; font-weight: 700;
+  min-width: 20px; height: 20px; padding: 0 6px; border-radius: 99px; display: inline-grid; place-items: center;
+}

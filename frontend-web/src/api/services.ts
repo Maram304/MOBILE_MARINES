@@ -14,7 +14,8 @@
 //   DELETE /api/locations/{id}                    -> 204 No Content
 //   GET  /api/readings?locationId=1&period=24h    -> SensorReading[]  (courbes)
 //   GET  /api/readings/stats?locationId=1&period=24h -> ReadingStats  (cartes KPI)
-//   GET  /api/alerts?unreadOnly=true&locationId=1 -> Alert[]          (bandeau)
+//   GET  /api/alerts?unreadOnly=true&locationId=1 -> Alert[]  (bandeau + historique)
+//   PUT  /api/alerts/{id}/read                    -> 204 No Content (marquer lu)
 // =============================================================================
 import { api, USE_MOCK } from './client';
 import * as mock from './mock';
@@ -81,4 +82,25 @@ export const alertService = {
     const { data } = await api.get<Alert[]>('/alerts', { params: { unreadOnly: true, locationId } });
     return data;
   },
+
+  /** Historique complet des alertes (actives et passées), avec filtres optionnels. */
+  async getAll(filters: { locationId?: number; unreadOnly?: boolean } = {}): Promise<Alert[]> {
+    if (USE_MOCK) return mock.mockGetAlerts(filters);
+    // axios n'envoie pas les paramètres "undefined" : ?locationId=.. seulement si défini.
+    const { data } = await api.get<Alert[]>('/alerts', { params: filters });
+    return data;
+  },
+
+  /** Marque une alerte comme lue (IsRead = true côté base). */
+  async markAsRead(id: number): Promise<void> {
+    if (USE_MOCK) return mock.mockMarkAlertAsRead(id);
+    await api.put(`/alerts/${id}/read`);
+  },
 };
+
+/**
+ * Petit "bus d'événements" : quand une alerte est marquée lue, on prévient le
+ * reste de l'application (ex. le badge du menu) pour qu'il se mette à jour.
+ */
+export const ALERTS_CHANGED_EVENT = 'alerts:changed';
+export const notifyAlertsChanged = () => window.dispatchEvent(new Event(ALERTS_CHANGED_EVENT));

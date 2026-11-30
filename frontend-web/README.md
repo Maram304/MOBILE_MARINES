@@ -17,7 +17,8 @@ npm run dev               # http://localhost:5173
 
 ### Mode démo (sans backend)
 Avec `VITE_USE_MOCK=true` dans `.env`, l'application utilise des données simulées
-(`src/api/mock.ts`). Comptes de démo :
+(`src/api/mock.ts`). Les modifications (sites, alertes lues) sont gardées en mémoire
+et disparaissent au rechargement de la page (F5). Comptes de démo :
 
 | Email | Rôle | Mot de passe |
 |---|---|---|
@@ -35,6 +36,7 @@ Pour utiliser le vrai backend ASP.NET Core : `VITE_USE_MOCK=false` et
 | 1 | Connexion (`/login`) | Public | Email + mot de passe → JWT & rôle |
 | 2 | Dashboard périodique (`/dashboard`) | User / Admin | Filtres site + période (24h/7j/30j), cartes KPI temp./humidité moy/min/max, courbes temporelles avec seuils, bandeau des alertes récentes |
 | 3 | Sites & seuils (`/sites`) | User / Admin | Tableau (nom, GPS lat/lon, rayon, seuils actifs), recherche, modale Ajout/Édition validée (GPS + limites temp. & humidité), suppression avec confirmation |
+| 4 | Historique des alertes (`/alertes`) | User / Admin | Tableau (site, métrique, valeur mesurée vs seuil + écart, date, statut), filtres site / non lues, « Marquer lu » et « Tout marquer lu », pagination ; badge du nombre d'alertes non lues dans le menu |
 
 ## Structure
 
@@ -57,7 +59,8 @@ src/
 ├── pages/
 │   ├── LoginPage.tsx
 │   ├── DashboardPage.tsx
-│   └── LocationsPage.tsx
+│   ├── LocationsPage.tsx
+│   └── AlertsPage.tsx
 ├── App.tsx             # Routes
 ├── main.tsx            # Point d'entrée
 └── index.css           # Styles (thème clair/sombre automatique)
@@ -74,7 +77,8 @@ src/
 | DELETE | `/api/locations/{id}` | 204 No Content |
 | GET | `/api/readings?locationId=1&period=24h` | `SensorReading[]` (courbes) |
 | GET | `/api/readings/stats?locationId=1&period=24h` | `{ locationId, period, count, temperature: {avg,min,max}, humidity: {avg,min,max} }` |
-| GET | `/api/alerts?unreadOnly=true&locationId=1` | `Alert[]` |
+| GET | `/api/alerts?unreadOnly=true&locationId=1` (paramètres optionnels) | `Alert[]` triées de la plus récente à la plus ancienne, avec `locationName` |
+| PUT | `/api/alerts/{id}/read` | 204 No Content (passe `IsRead` à `true`) |
 
 `period` vaut `24h`, `7d` ou `30d`. Toutes les routes sauf `/auth/login` attendent
 l'en-tête `Authorization: Bearer <JWT>` (ajouté automatiquement par `client.ts`).

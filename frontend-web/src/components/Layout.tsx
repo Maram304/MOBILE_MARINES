@@ -1,16 +1,34 @@
 // =============================================================================
 // Layout.tsx — Squelette commun des pages connectées : barre latérale avec le
 // menu + en-tête avec l'utilisateur, puis la page courante (<Outlet />).
-// Les autres pages (Sites, Alertes, Utilisateurs) seront ajoutées au menu
-// dans leurs propres branches.
+// Le lien "Alertes" affiche un badge avec le nombre d'alertes non lues.
+// La page Utilisateurs (Admin) sera ajoutée au menu dans sa propre branche.
 // =============================================================================
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 
+import { ALERTS_CHANGED_EVENT, alertService } from '../api/services';
 import { useAuth } from '../auth/AuthContext';
 
 export default function Layout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const [unreadCount, setUnreadCount] = useState(0);
+
+  // Nombre d'alertes non lues pour le badge du menu. Recalculé :
+  //  - à chaque changement de page (location.pathname),
+  //  - quand une page signale qu'une alerte a été marquée lue (événement).
+  useEffect(() => {
+    const refresh = () =>
+      alertService
+        .getRecent()
+        .then((list) => setUnreadCount(list.length))
+        .catch(() => {}); // le badge n'est pas essentiel : on ignore l'erreur
+    refresh();
+    window.addEventListener(ALERTS_CHANGED_EVENT, refresh);
+    return () => window.removeEventListener(ALERTS_CHANGED_EVENT, refresh);
+  }, [location.pathname]);
 
   function handleLogout() {
     logout();
@@ -28,7 +46,13 @@ export default function Layout() {
           {/* NavLink ajoute la classe "active" sur le lien de la page courante */}
           <NavLink to="/dashboard">Dashboard</NavLink>
           <NavLink to="/sites">Sites &amp; seuils</NavLink>
-          {/* Prochaines branches : Alertes, et (Admin) Utilisateurs */}
+          <NavLink to="/alertes">
+            Alertes
+            {unreadCount > 0 && (
+              <span className="nav-badge" aria-label={`${unreadCount} non lues`}>{unreadCount}</span>
+            )}
+          </NavLink>
+          {/* Prochaine branche : (Admin) Utilisateurs */}
         </nav>
       </aside>
 
