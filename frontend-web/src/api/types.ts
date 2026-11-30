@@ -35,6 +35,12 @@ export interface Location {
   createdAt: string; // date ISO 8601
 }
 
+/**
+ * Corps envoyé pour CRÉER (POST) ou MODIFIER (PUT) un site : c'est un Location
+ * sans les champs générés par le serveur (id et createdAt).
+ */
+export type LocationInput = Omit<Location, 'id' | 'createdAt'>;
+
 /** Une mesure envoyée par un capteur (entité SensorReading). */
 export interface SensorReading {
   id: number;

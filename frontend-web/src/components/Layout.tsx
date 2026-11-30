@@ -27,7 +27,8 @@ export default function Layout() {
         <nav>
           {/* NavLink ajoute la classe "active" sur le lien de la page courante */}
           <NavLink to="/dashboard">Dashboard</NavLink>
-          {/* Prochaines branches : Sites & seuils, Alertes, et (Admin) Utilisateurs */}
+          <NavLink to="/sites">Sites &amp; seuils</NavLink>
+          {/* Prochaines branches : Alertes, et (Admin) Utilisateurs */}
         </nav>
       </aside>
 

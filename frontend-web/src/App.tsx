@@ -3,6 +3,7 @@
 //
 //   /login       -> page publique de connexion
 //   /dashboard   -> protégée (User ou Admin), affichée dans le Layout
+//   /sites       -> CRUD des sites et seuils (User ou Admin)
 //   /            -> redirige vers /dashboard
 //   toute autre  -> redirige vers /dashboard
 //
@@ -14,6 +15,7 @@ import { AuthProvider } from './auth/AuthContext';
 import ProtectedRoute from './auth/ProtectedRoute';
 import Layout from './components/Layout';
 import DashboardPage from './pages/DashboardPage';
+import LocationsPage from './pages/LocationsPage';
 import LoginPage from './pages/LoginPage';
 
 export default function App() {
@@ -28,6 +30,7 @@ export default function App() {
           <Route element={<ProtectedRoute roles={['User', 'Admin']} />}>
             <Route element={<Layout />}>
               <Route path="/dashboard" element={<DashboardPage />} />
+              <Route path="/sites" element={<LocationsPage />} />
             </Route>
           </Route>
 

@@ -151,3 +151,70 @@ input:focus, select:focus, button:focus-visible { outline: 2px solid var(--prima
   .content { padding: 16px; }
   .chart-grid { grid-template-columns: 1fr; }
 }
+
+/* ===========================================================================
+   Page Sites & seuils : tableau, modale, formulaire, toast
+   =========================================================================== */
+.page { display: flex; flex-direction: column; gap: 20px; }
+.small { font-size: .8rem; }
+.mono { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.btn-danger { color: var(--danger); }
+.btn-danger:hover { border-color: var(--danger); }
+
+/* ---------- Tableau ---------- */
+.table-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow-x: auto; }
+.table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.table th {
+  text-align: left; font-size: .75rem; text-transform: uppercase; letter-spacing: .04em;
+  color: var(--muted); font-weight: 600; padding: 12px 16px; border-bottom: 1px solid var(--border);
+}
+.table td { padding: 12px 16px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.table tbody tr:last-child td { border-bottom: 0; }
+.table tbody tr:hover { background: var(--grid); }
+.table .num { text-align: right; font-variant-numeric: tabular-nums; }
+.table a { color: var(--primary); text-decoration: none; }
+.table a:hover { text-decoration: underline; }
+.table .actions { text-align: right; white-space: nowrap; }
+.table .actions button + button { margin-left: 6px; }
+.table .empty { text-align: center; color: var(--muted); padding: 32px; }
+.chip { display: inline-block; padding: 3px 9px; border-radius: 99px; font-size: .8rem; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.chip-temp { color: var(--temp); background: color-mix(in srgb, var(--temp) 12%, transparent); }
+.chip-hum { color: var(--hum); background: color-mix(in srgb, var(--hum) 12%, transparent); }
+
+/* ---------- Modale ---------- */
+.modal-backdrop {
+  position: fixed; inset: 0; background: rgb(0 0 0 / .45); display: grid; place-items: center;
+  padding: 16px; z-index: 50; animation: fade .15s ease-out;
+}
+.modal {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  width: 100%; max-width: 560px; max-height: calc(100vh - 32px); overflow-y: auto;
+  box-shadow: 0 20px 50px rgb(0 0 0 / .25);
+}
+.modal-header, .modal-footer { display: flex; align-items: center; gap: 8px; padding: 16px 20px; }
+.modal-header { justify-content: space-between; border-bottom: 1px solid var(--border); }
+.modal-header h2 { font-size: 1.1rem; margin: 0; }
+.modal-footer { justify-content: flex-end; border-top: 1px solid var(--border); }
+.modal-body { padding: 16px 20px; display: flex; flex-direction: column; gap: 14px; }
+.icon-btn { background: transparent; border: 0; color: var(--muted); font-size: 1rem; padding: 4px 8px; border-radius: 6px; }
+.icon-btn:hover { background: var(--grid); color: var(--text); }
+@keyframes fade { from { opacity: 0; } }
+
+/* ---------- Champs de formulaire ---------- */
+fieldset { border: 0; padding: 0; margin: 0; }
+legend { font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin-bottom: 8px; padding: 0; }
+.field { display: flex; flex-direction: column; gap: 4px; font-size: .85rem; font-weight: 600; }
+.field input { font-weight: 400; width: 100%; }
+.field input[aria-invalid='true'] { border-color: var(--danger); }
+.field-error { color: var(--danger); font-weight: 500; font-size: .78rem; }
+.field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.field-grid.three { grid-template-columns: 1fr 1fr 1fr; }
+.hint { font-size: .78rem; color: var(--muted); margin: 8px 0 0; line-height: 1.45; }
+@media (max-width: 520px) { .field-grid.three { grid-template-columns: 1fr 1fr; } }
+
+/* ---------- Toast (message de confirmation) ---------- */
+.toast:empty { display: none; }
+.toast {
+  position: fixed; bottom: 20px; right: 20px; z-index: 60; background: var(--text); color: var(--surface);
+  padding: 10px 16px; border-radius: 8px; font-size: .9rem; box-shadow: 0 8px 20px rgb(0 0 0 / .2);
+}

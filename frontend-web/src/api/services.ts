@@ -9,13 +9,16 @@
 // Routes supposées (à valider avec l'équipe backend) :
 //   POST /api/auth/login                          -> LoginResponse
 //   GET  /api/locations                           -> Location[]
+//   POST /api/locations          (LocationInput)  -> Location créé (201)
+//   PUT  /api/locations/{id}     (LocationInput)  -> Location modifié
+//   DELETE /api/locations/{id}                    -> 204 No Content
 //   GET  /api/readings?locationId=1&period=24h    -> SensorReading[]  (courbes)
 //   GET  /api/readings/stats?locationId=1&period=24h -> ReadingStats  (cartes KPI)
 //   GET  /api/alerts?unreadOnly=true&locationId=1 -> Alert[]          (bandeau)
 // =============================================================================
 import { api, USE_MOCK } from './client';
 import * as mock from './mock';
-import type { Alert, Location, LoginResponse, Period, ReadingStats, SensorReading } from './types';
+import type { Alert, Location, LocationInput, LoginResponse, Period, ReadingStats, SensorReading } from './types';
 
 export const authService = {
   /** Envoie email + mot de passe, reçoit le JWT et le rôle. */
@@ -32,6 +35,26 @@ export const locationService = {
     if (USE_MOCK) return mock.mockGetLocations();
     const { data } = await api.get<Location[]>('/locations');
     return data;
+  },
+
+  /** Crée un site (POST). Le serveur renvoie le site avec son id et createdAt. */
+  async create(input: LocationInput): Promise<Location> {
+    if (USE_MOCK) return mock.mockCreateLocation(input);
+    const { data } = await api.post<Location>('/locations', input);
+    return data;
+  },
+
+  /** Modifie un site existant (PUT : on envoie l'objet complet). */
+  async update(id: number, input: LocationInput): Promise<Location> {
+    if (USE_MOCK) return mock.mockUpdateLocation(id, input);
+    const { data } = await api.put<Location>(`/locations/${id}`, input);
+    return data;
+  },
+
+  /** Supprime un site (DELETE). */
+  async remove(id: number): Promise<void> {
+    if (USE_MOCK) return mock.mockDeleteLocation(id);
+    await api.delete(`/locations/${id}`);
   },
 };
 

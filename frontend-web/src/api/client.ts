@@ -17,7 +17,7 @@ export const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true';
 
 export const api = axios.create({
   // import.meta.env donne accès aux variables VITE_* du fichier .env
-  baseURL: import.meta.env.VITE_API_URL ?? 'https://localhost:7001/api',
+  baseURL: import.meta.env.VITE_API_URL ?? 'https://localhost:7269/api',
   headers: { 'Content-Type': 'application/json' },
   timeout: 10_000, // 10 s max par requête
 });

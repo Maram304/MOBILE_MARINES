@@ -10,7 +10,7 @@
 // Comptes de démo : un email qui commence par "admin" => rôle Admin,
 // sinon rôle User. N'importe quel mot de passe d'au moins 4 caractères.
 // =============================================================================
-import type { Alert, Location, LoginResponse, Period, ReadingStats, SensorReading } from './types';
+import type { Alert, Location, LocationInput, LoginResponse, Period, ReadingStats, SensorReading } from './types';
 
 /** Simule la latence réseau pour voir les états "chargement" de l'interface. */
 const delay = (ms = 400) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -97,7 +97,32 @@ export async function mockLogin(email: string, password: string): Promise<LoginR
 
 export async function mockGetLocations(): Promise<Location[]> {
   await delay(250);
-  return LOCATIONS;
+  return [...LOCATIONS]; // copie : React détecte ainsi le changement de tableau
+}
+
+// --- CRUD des sites (en mémoire : les changements disparaissent au F5) ------
+
+export async function mockCreateLocation(input: LocationInput): Promise<Location> {
+  await delay();
+  // Simule l'auto-incrément de la clé primaire fait par SQL Server.
+  const id = Math.max(0, ...LOCATIONS.map((l) => l.id)) + 1;
+  const created: Location = { ...input, id, createdAt: new Date().toISOString() };
+  LOCATIONS.push(created);
+  return created;
+}
+
+export async function mockUpdateLocation(id: number, input: LocationInput): Promise<Location> {
+  await delay();
+  const index = LOCATIONS.findIndex((l) => l.id === id);
+  if (index === -1) throw new Error('Site introuvable'); // équivalent d'un 404
+  LOCATIONS[index] = { ...LOCATIONS[index], ...input };
+  return LOCATIONS[index];
+}
+
+export async function mockDeleteLocation(id: number): Promise<void> {
+  await delay();
+  const index = LOCATIONS.findIndex((l) => l.id === id);
+  if (index !== -1) LOCATIONS.splice(index, 1);
 }
 
 export async function mockGetReadings(locationId: number, period: Period): Promise<SensorReading[]> {
